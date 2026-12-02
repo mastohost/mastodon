@@ -1617,9 +1617,11 @@ a.account__display-name {
   height: 100%;
 
   @media (max-width: #{$mobile-menu-breakpoint - 1}) {
-    padding-bottom: calc(
-      var(--mobile-bottom-nav-height) - var(--last-content-item-border-width)
-    );
+    .layout-single-column & {
+      padding-bottom: calc(
+        var(--mobile-bottom-nav-height) - var(--last-content-item-border-width)
+      );
+    }
   }
 }
 
@@ -3374,6 +3376,7 @@ a.status-card {
   display: flex;
   z-index: 9999;
   overscroll-behavior: none;
+  scrollbar-gutter: stable both-edges;
   overflow-y: auto;
   overflow-x: hidden;
 
@@ -3803,9 +3806,10 @@ a.status-card {
 
   &__actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
     justify-content: flex-end;
+    gap: 8px;
 
     &__hint {
       font-size: 14px;
@@ -3817,6 +3821,23 @@ a.status-card {
       padding: 10px 12px;
       font-weight: 600;
     }
+
+    .spacer {
+      // This large value prevents a neighboring &__button-group
+      // from taking up more space than needed if it's on the same row
+      // as the spacer. Once the button-group wraps, it'll expand to
+      // fill the entire row.
+      flex-grow: 100;
+    }
+  }
+
+  &__button-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-grow: 1;
+    gap: 8px;
+    margin-inline-start: auto;
   }
 }
 

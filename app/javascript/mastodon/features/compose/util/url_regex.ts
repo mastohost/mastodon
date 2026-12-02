@@ -1,10 +1,12 @@
 import { Extractor, extractUrlsWithIndices } from '@agulbra/uts58';
 
+import { HASHTAG_NAME_PATTERN } from '@/mastodon/utils/hashtags';
+
 const extractor = new Extractor();
 
 // Replaces every URL uts58 finds in `text` with `replacement`. Walks
 // the entities back-to-front so earlier indices stay valid.
-export function replaceUrls(text: string, replacement: string) {
+export function replaceUrls(text: string, replacement = '') {
   const entities = extractUrlsWithIndices(text, {
     extractUrlsWithoutProtocol: false,
   });
@@ -68,7 +70,7 @@ export function extractMentionsWithIndices(text: string) {
 
 export function replaceMentions(
   text: string,
-  replacementFn: (mention: MentionIndex) => string,
+  replacement: ((mention: MentionIndex) => string) | string = '',
 ) {
   const mentions = extractMentionsWithIndices(text);
   let out = text;
@@ -79,8 +81,21 @@ export function replaceMentions(
     }
     out =
       out.slice(0, mention.indices[0]) +
-      replacementFn(mention) +
+      (typeof replacement === 'string' ? replacement : replacement(mention)) +
       out.slice(mention.indices[1]);
   }
   return out;
+}
+
+// Finds hashtags within a text. Like the server-side Tag::HASHTAG_RE, a hashtag
+// must be at the start of the text or preceded by whitespace. The leading
+// group is a capture group rather than a lookbehind for the same reason as
+// MENTION_RE above.
+const HASHTAG_IN_TEXT_RE = new RegExp(
+  `(^|\\s)[#＃](?:${HASHTAG_NAME_PATTERN})`,
+  'giu',
+);
+
+export function removeHashtags(text: string) {
+  return text.replaceAll(HASHTAG_IN_TEXT_RE, '$1');
 }
